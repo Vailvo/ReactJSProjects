@@ -1,20 +1,35 @@
-import { useState } from 'react'
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react';
 
 const usePokeTeam = () => {
-  const [team, setTeam] = useState(Array(6))
-  useEffect(() => {
-    // Initialize the team with default values
-    setTeam(Array(6).fill(null))
-    const fetchData = async () => {
-      // Implementation for fetching data
-      const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=6')
-      const data = await response.json()
-      setTeam(data.results)
-    }
-    fetchData()
-  }, [])
-  return [team, setTeam]
-}
+  // 1. Team starts with 6 empty slots
+  const [team, setTeam] = useState(Array(6).fill(null));
+  // 2. Separate list for the fetched Pokémon options
+  const [pokemonList, setPokemonList] = useState([]);
 
-export default usePokeTeam
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=6');
+      const data = await response.json();
+
+      const formattedList = data.results.map((pokemon) => {
+        const id = pokemon.url.split('/').filter(Boolean).pop();
+        const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+
+        return {
+          ...pokemon,
+          id,
+          sprite: spriteUrl,
+        };
+      });
+
+      // Populate the available list, NOT the team
+      setPokemonList(formattedList);
+    };
+
+    fetchData();
+  }, []);
+
+  return { team, setTeam, pokemonList };
+};
+
+export default usePokeTeam;

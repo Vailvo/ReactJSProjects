@@ -1,20 +1,27 @@
-// Team mapping to iterate over intialized team array and display each pokemon in the team
-// Component intergrates with usePokeTeam custom hook to manage team state and updates
 import React from 'react'
-import usePokeTeam from '../utils/usePokeTeam.js'
-const PokeTeam = ({team, handleRemove, handleAdd}) => {
-    console.log(team)
-    return ([...team].filter(Boolean).map((pokemon, index) => (
-     <>  
-    <div className="pokemon-card">
-                <h3>{pokemon?.name}</h3>
-                <img src={pokemon?.image} alt={pokemon?.name} />
-                <button onClick={() => {handleRemove(index)}}>Release</button> <button onClick={() => {handleAdd(index)}}>Add to Team</button>
-            </div>
-            <div key={index} className="empty-slot">
-            <h3>Empty Slot</h3>
+// Renders the 6-slot Pokemon team grid, displays each filled slot with its sprite and
+// release button, or an Empty slot with an add button
+const PokeTeam = ({ team, handleRemove, handleAdd }) => {
+  return (
+    <div className="team-grid">
+      {team.map((pokemon, index) => (
+        <div key={index} className="team-slot">
+          {pokemon ? (
+            <>
+              <h2>{pokemon.name}</h2>
+              <img src={pokemon.sprite} alt={pokemon.name} />
+              <button onClick={() => handleRemove(index)}>Release</button>
+            </>
+          ) : (
+            <>
+              <h2>Empty Slot</h2>
+              <button onClick={() => handleAdd(index)}>Add to Team</button>
+            </>
+          )}
+        </div>
+      ))}
     </div>
-    </>
-    )))}
+  )
+}
 
 export default PokeTeam
