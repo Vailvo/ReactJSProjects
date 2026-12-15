@@ -11,21 +11,33 @@ const usePokeTeam = () => {
       const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=6');
       const data = await response.json();
 
-      const formattedList = data.results.map((pokemon) => {
-        const id = pokemon.url.split('/').filter(Boolean).pop();
-        const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+      // Fetch individual details (stats, types, moves, weight, experience, species)
+      const detailedList = await Promise.all(
+        data.results.map(async (pokemon) => {
+          const detailRes = await fetch(pokemon.url);
+          const details = await detailRes.json();
 
-        return {
-          ...pokemon,
-          id,
-          sprite: spriteUrl,
-        };
-      });
+          const getStat = (statName) =>
+            details.stats.find((s) => s.stat.name === statName)?.base_stat ?? 'N/A';
 
-      // Populate the available list, NOT the team
-      setPokemonList(formattedList);
+          return {
+            id: details.id,
+            name: details.name,
+            sprite: details.sprites.front_default,
+            experience: details.base_experience,
+            weight: details.weight,
+            species: details.species.name,
+            types: details.types.map((t) => t.type.name),
+            moves: details.moves.slice(0, 4).map((m) => m.move.name), // first 4 moves (or remove .slice(0, 4) for all)
+            hp: getStat('hp'),
+            attack: getStat('attack'),
+            defense: getStat('defense'),
+          };
+        })
+      );
+
+      setPokemonList(detailedList);
     };
-
     fetchData();
   }, []);
 
