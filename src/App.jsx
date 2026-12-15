@@ -1,35 +1,39 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import usePokeTeam from './utils/usePokeTeam.js'
+import PokeTeam from './components/PokeTeam.jsx'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [team, setTeam] = usePokeTeam()
+  const handleRemove = (index) => {
+    const updatedTeam = [...team]
+    updatedTeam[index] = null
+    setTeam(updatedTeam)
+  }
+  const handleAdd = (index) => {
+    if (team[index]) {
+      alert('This slot is already filled. Please remove the existing Pokemon before adding a new one.')
+      return
+    }
+    else {
+      team.filter(pokemon => pokemon !== null).length >= 6 ? alert('Your team is full. Please remove a Pokemon before adding a new one.') : null
+      const updatedTeam = [...team]
+      updatedTeam[index] = { name: `Pokemon ${index + 1}`, image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${index + 1}.png` }
+      setTeam(updatedTeam)
+  }}
+  
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    
+      <h1>PokeAPI</h1>
+      <div key="pokemon-card" className="card">
+        <PokeTeam handleRemove={handleRemove} handleAdd={handleAdd} team={team} />
+        <div className="team-container"></div>
+      
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      
     </>
-  )
-}
+  )}
+
 
 export default App
